@@ -2,8 +2,12 @@
 
 import { useRef, useState } from "react"
 import { motion } from "framer-motion"
-import ReactPlayer from "react-player/youtube"
-import { VideoPlayer } from "./video-player"
+import {
+  Panel,
+  PanelGroup,
+  PanelResizeHandle,
+} from "react-resizable-panels"
+import ReactPlayer from "react-player"
 import { LectureNavigator } from "./lecture-navigator"
 import { ProfessorChat } from "./professor-chat"
 import { StudySnaps } from "./study-snaps"
@@ -24,14 +28,22 @@ function parseTimestamp(timestamp: string): number {
 }
 
 export function Dashboard({ videoUrl }: DashboardProps) {
-  const playerRef = useRef<ReactPlayer>(null)
+  const playerRef = useRef<any>(null)
   const [showFlashcards, setShowFlashcards] = useState(false)
   const [showKnowledgeMap, setShowKnowledgeMap] = useState(false)
 
   const handleSeek = (timestamp: string) => {
     const seconds = parseTimestamp(timestamp)
+    console.log("Seeking to:", seconds, "Player ref:", playerRef.current)
     if (playerRef.current) {
-      playerRef.current.seekTo(seconds, "seconds")
+      if (playerRef.current.seekTo) {
+        playerRef.current.seekTo(seconds, "seconds")
+      }
+      else {
+        playerRef.current.currentTime = seconds;
+      }
+    } else {
+        console.warn("Player ref is missing seekTo method", playerRef.current)
     }
   }
 
@@ -40,40 +52,68 @@ export function Dashboard({ videoUrl }: DashboardProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="flex h-[calc(100vh-4rem)]"
+      className="h-[calc(100vh-4rem)] w-full overflow-hidden"
     >
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden p-6">
-        {/* Video Player */}
-        <div className="mb-6">
-          <VideoPlayer ref={playerRef} url={videoUrl} />
-        </div>
+      <PanelGroup direction="horizontal">
+        {/* Main Content Area */}
+        <Panel defaultSize={75} minSize={50}>
+          <PanelGroup direction="vertical">
+            {/* Video Player */}
+            <Panel defaultSize={60} minSize={30}>
+              <div className="h-full p-6 pb-3">
+                <div className="h-full w-full overflow-hidden rounded-lg border border-border bg-card">
+                  <ReactPlayer
+                    ref={playerRef}
+                    src={videoUrl}
+                    width="100%"
+                    height="100%"
+                    controls
+                  />
+                </div>
+              </div>
+            </Panel>
 
-        {/* Study Tools Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1 overflow-auto">
-          <StudySnaps
-            isVisible={showFlashcards}
-            onGenerate={() => setShowFlashcards(true)}
-          />
-          <KnowledgeMap
-            isVisible={showKnowledgeMap}
-            onGenerate={() => setShowKnowledgeMap(true)}
-          />
-        </div>
-      </div>
+            <PanelResizeHandle className="relative flex h-2 w-full items-center justify-center bg-transparent hover:bg-muted/50 transition-colors">
+              <div className="flex items-center justify-center rounded-sm bg-border px-2 py-0.5">
+                <div className="h-1 w-8 rounded-full bg-muted-foreground/20" />
+              </div>
+            </PanelResizeHandle>
 
-      {/* Right Sidebar */}
-      <div className="w-96 border-l border-border bg-sidebar flex flex-col">
-        {/* Lecture Navigator - Top */}
-        <div className="flex-1 overflow-hidden">
-          <LectureNavigator onSeek={handleSeek} />
-        </div>
+            {/* Study Tools Grid */}
+            <Panel defaultSize={40} minSize={40}>
+              <div className="h-full grid grid-cols-1 lg:grid-cols-2 gap-6 p-6 pt-3 overflow-auto">
+                <StudySnaps
+                  isVisible={showFlashcards}
+                  onGenerate={() => setShowFlashcards(true)}
+                />
+                <KnowledgeMap
+                  isVisible={showKnowledgeMap}
+                  onGenerate={() => setShowKnowledgeMap(true)}
+                />
+              </div>
+            </Panel>
+          </PanelGroup>
+        </Panel>
 
-        {/* Professor Chat - Bottom */}
-        <div className="h-96 overflow-hidden">
-          <ProfessorChat onSeek={handleSeek} />
-        </div>
-      </div>
+        <PanelResizeHandle className="relative flex w-2 flex-col items-center justify-center bg-transparent hover:bg-muted/50 transition-colors">
+          <div className="flex h-8 w-1 flex-col items-center justify-center rounded-full bg-muted-foreground/20" />
+        </PanelResizeHandle>
+
+        {/* Right Sidebar */}
+        <Panel defaultSize={25} minSize={20} maxSize={40} className="bg-sidebar border-l border-border">
+          <div className="h-full flex flex-col">
+            {/* Lecture Navigator - Top */}
+            <div className="flex-1 overflow-hidden">
+              <LectureNavigator onSeek={handleSeek} />
+            </div>
+
+            {/* Professor Chat - Bottom */}
+            <div className="h-96 overflow-hidden border-t border-border">
+              <ProfessorChat onSeek={handleSeek} />
+            </div>
+          </div>
+        </Panel>
+      </PanelGroup>
     </motion.div>
   )
 }
