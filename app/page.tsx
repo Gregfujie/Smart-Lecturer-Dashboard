@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { toast } from "sonner" // Assuming sonner is available based on package.json
 
 import { useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
@@ -8,6 +9,8 @@ import { Header } from "@/components/smart-lecturer/header"
 import { LoadingState } from "@/components/smart-lecturer/loading-state"
 import { Dashboard } from "@/components/smart-lecturer/dashboard"
 import { GraduationCap, Play, BookOpen, MessageSquare } from "lucide-react"
+import { LectureBlueprint } from "@/lib/schemas"
+import { lectureBlueprint as mockLectureBlueprint } from "@/lib/mock-data"
 
 type AppState = "initial" | "loading" | "active"
 
@@ -16,15 +19,41 @@ export default function SmartLecturerPage() {
   const [videoUrl, setVideoUrl] = useState(
     "https://www.youtube.com/watch?v=aircAruvnKk"
   )
+  const [lectureData, setLectureData] = useState<LectureBlueprint | null>(null)
 
-  const handleProcessVideo = () => {
+  const handleProcessVideo = async () => {
     if (!videoUrl.trim()) return
     setAppState("loading")
 
-    // Simulate 2-second processing time
-    setTimeout(() => {
+    try {
+      const response = await fetch("/api/process-video", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ videoUrl }),
+      })
+
+      if (!response.ok) {
+         const errorData = await response.json().catch(() => ({}));
+         throw new Error(errorData.error || "Failed to process video")
+      }
+
+      const data = await response.json()
+      setLectureData(data)
       setAppState("active")
-    }, 2000)
+    } catch (error) {
+      console.error("Error processing video:", error)
+      toast.error("Failed to generate lecture blueprint. Please try again.")
+      setAppState("initial")
+    }
+  }
+
+  const handleTestMockData = () => {
+      setAppState("loading")
+      // Simulate slight delay for effect
+      setTimeout(() => {
+          setLectureData(mockLectureBlueprint)
+          setAppState("active")
+      }, 500)
   }
 
   return (
@@ -34,6 +63,7 @@ export default function SmartLecturerPage() {
         setUrl={setVideoUrl}
         onProcess={handleProcessVideo}
         isLoading={appState === "loading"}
+        onTest={handleTestMockData}
       />
 
       <AnimatePresence mode="wait">
@@ -106,9 +136,9 @@ export default function SmartLecturerPage() {
           </motion.div>
         )}
 
-        {appState === "active" && (
+        {appState === "active" && lectureData && (
           <motion.div key="active">
-            <Dashboard videoUrl={videoUrl} />
+            <Dashboard videoUrl={videoUrl} lectureBlueprint={lectureData} />
           </motion.div>
         )}
       </AnimatePresence>

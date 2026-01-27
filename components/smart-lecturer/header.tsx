@@ -1,6 +1,6 @@
 "use client"
 
-import { GraduationCap, Loader2, Play } from "lucide-react"
+import { GraduationCap, Loader2, Play, TestTube } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -9,9 +9,10 @@ interface HeaderProps {
   setUrl: (url: string) => void
   onProcess: () => void
   isLoading: boolean
+  onTest?: () => void
 }
 
-export function Header({ url, setUrl, onProcess, isLoading }: HeaderProps) {
+export function Header({ url, setUrl, onProcess, isLoading, onTest }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex h-16 items-center justify-between px-6">
@@ -48,6 +49,17 @@ export function Header({ url, setUrl, onProcess, isLoading }: HeaderProps) {
               </>
             )}
           </Button>
+          {onTest && (
+             <Button
+                variant="outline"
+                size="icon"
+                onClick={onTest}
+                disabled={isLoading}
+                title="Test with Mock Data"
+             >
+                <TestTube className="h-4 w-4" />
+             </Button>
+          )}
         </div>
 
         <div className="w-[180px]" />

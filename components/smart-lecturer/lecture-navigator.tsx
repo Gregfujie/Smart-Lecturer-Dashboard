@@ -9,13 +9,14 @@ import {
 } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { lectureBlueprint } from "@/lib/mock-data"
+import { LectureBlueprint } from "@/lib/schemas"
 
 interface LectureNavigatorProps {
   onSeek: (timestamp: string) => void
+  blueprint: LectureBlueprint
 }
 
-export function LectureNavigator({ onSeek }: LectureNavigatorProps) {
+export function LectureNavigator({ onSeek, blueprint }: LectureNavigatorProps) {
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2 p-4 border-b border-border">
@@ -25,7 +26,7 @@ export function LectureNavigator({ onSeek }: LectureNavigatorProps) {
       <ScrollArea className="flex-1">
         <div className="p-2">
           <Accordion type="multiple" defaultValue={["section-1"]} className="w-full">
-            {lectureBlueprint.sections.map((section) => (
+            {blueprint.sections.map((section) => (
               <AccordionItem
                 key={section.id}
                 value={section.id}
@@ -35,27 +36,29 @@ export function LectureNavigator({ onSeek }: LectureNavigatorProps) {
                   {section.title}
                 </AccordionTrigger>
                 <AccordionContent className="px-2">
-                  <div className="flex flex-col gap-1">
-                    {section.subsections.map((sub) => (
-                      <div
-                        key={sub.id}
-                        className="flex items-center justify-between gap-2 rounded-md px-2 py-2 hover:bg-secondary/50 transition-colors"
-                      >
-                        <span className="text-sm text-muted-foreground truncate flex-1">
-                          {sub.title}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => onSeek(sub.timestamp)}
-                          className="h-7 px-2 text-xs font-mono text-primary hover:text-primary hover:bg-primary/10 shrink-0"
+                  <ScrollArea className="h-[200px] w-full rounded-md border p-2">
+                    <div className="flex flex-col gap-1">
+                      {section.subsections.map((sub) => (
+                        <div
+                          key={sub.id}
+                          className="flex items-center justify-between gap-2 rounded-md px-2 py-2 hover:bg-secondary/50 transition-colors"
                         >
-                          <Clock className="h-3 w-3 mr-1" />
-                          {sub.timestamp}
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
+                          <span className="text-sm text-muted-foreground truncate flex-1">
+                            {sub.title}
+                          </span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onSeek(sub.timestamp)}
+                            className="h-7 px-2 text-xs font-mono text-primary hover:text-primary hover:bg-primary/10 shrink-0"
+                          >
+                            <Clock className="h-3 w-3 mr-1" />
+                            {sub.timestamp}
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
                 </AccordionContent>
               </AccordionItem>
             ))}

@@ -64,8 +64,9 @@ export function ProfessorChat({ onSeek }: ProfessorChatProps) {
         <h2 className="font-semibold text-sm">Professor Chat</h2>
       </div>
 
-      <ScrollArea className="flex-1 p-4">
-        <div className="flex flex-col gap-4">
+      <div className="flex-1 min-h-0">
+          <ScrollArea className="h-full p-4">
+             <div className="flex flex-col gap-4">
           {messages.map((message) => (
             <div
               key={message.id}
@@ -116,6 +117,7 @@ export function ProfessorChat({ onSeek }: ProfessorChatProps) {
           ))}
         </div>
       </ScrollArea>
+      </div>
 
       <div className="p-4 border-t border-border">
         <form

@@ -12,9 +12,11 @@ import { LectureNavigator } from "./lecture-navigator"
 import { ProfessorChat } from "./professor-chat"
 import { StudySnaps } from "./study-snaps"
 import { KnowledgeMap } from "./knowledge-map"
+import { LectureBlueprint } from "@/lib/schemas"
 
 interface DashboardProps {
   videoUrl: string
+  lectureBlueprint: LectureBlueprint
 }
 
 function parseTimestamp(timestamp: string): number {
@@ -27,7 +29,7 @@ function parseTimestamp(timestamp: string): number {
   return 0
 }
 
-export function Dashboard({ videoUrl }: DashboardProps) {
+export function Dashboard({ videoUrl, lectureBlueprint }: DashboardProps) {
   const playerRef = useRef<any>(null)
   const [showFlashcards, setShowFlashcards] = useState(false)
   const [showKnowledgeMap, setShowKnowledgeMap] = useState(false)
@@ -101,17 +103,25 @@ export function Dashboard({ videoUrl }: DashboardProps) {
 
         {/* Right Sidebar */}
         <Panel defaultSize={25} minSize={20} maxSize={40} className="bg-sidebar border-l border-border">
-          <div className="h-full flex flex-col">
-            {/* Lecture Navigator - Top */}
-            <div className="flex-1 overflow-hidden">
-              <LectureNavigator onSeek={handleSeek} />
-            </div>
+          <PanelGroup direction="vertical">
+            <Panel defaultSize={40} minSize={20} className="border-b border-border">
+              <div className="h-full overflow-hidden">
+                <LectureNavigator onSeek={handleSeek} blueprint={lectureBlueprint} />
+              </div>
+            </Panel>
 
-            {/* Professor Chat - Bottom */}
-            <div className="h-96 overflow-hidden border-t border-border">
-              <ProfessorChat onSeek={handleSeek} />
-            </div>
-          </div>
+            <PanelResizeHandle className="relative flex h-2 w-full items-center justify-center bg-transparent hover:bg-muted/50 transition-colors">
+              <div className="flex items-center justify-center rounded-sm bg-border px-2 py-0.5">
+                <div className="h-1 w-8 rounded-full bg-muted-foreground/20" />
+              </div>
+            </PanelResizeHandle>
+
+            <Panel defaultSize={60} minSize={20}>
+              <div className="h-full overflow-hidden">
+                <ProfessorChat onSeek={handleSeek} />
+              </div>
+            </Panel>
+          </PanelGroup>
         </Panel>
       </PanelGroup>
     </motion.div>
