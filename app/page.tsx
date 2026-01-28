@@ -9,8 +9,8 @@ import { Header } from "@/components/smart-lecturer/header"
 import { LoadingState } from "@/components/smart-lecturer/loading-state"
 import { Dashboard } from "@/components/smart-lecturer/dashboard"
 import { GraduationCap, Play, BookOpen, MessageSquare } from "lucide-react"
-import { LectureBlueprint } from "@/lib/schemas"
-import { lectureBlueprint as mockLectureBlueprint } from "@/lib/mock-data"
+import { LectureData } from "@/lib/schemas"
+import { lectureBlueprint as mockLectureBlueprint, flashcardsData } from "@/lib/mock-data"
 
 type AppState = "initial" | "loading" | "active"
 
@@ -19,7 +19,7 @@ export default function SmartLecturerPage() {
   const [videoUrl, setVideoUrl] = useState(
     "https://www.youtube.com/watch?v=aircAruvnKk"
   )
-  const [lectureData, setLectureData] = useState<LectureBlueprint | null>(null)
+  const [lectureData, setLectureData] = useState<LectureData | null>(null)
 
   const handleProcessVideo = async () => {
     if (!videoUrl.trim()) return
@@ -51,7 +51,10 @@ export default function SmartLecturerPage() {
       setAppState("loading")
       // Simulate slight delay for effect
       setTimeout(() => {
-          setLectureData(mockLectureBlueprint)
+          setLectureData({
+              blueprint: mockLectureBlueprint,
+              flashcards: flashcardsData
+          })
           setAppState("active")
       }, 500)
   }
@@ -138,7 +141,11 @@ export default function SmartLecturerPage() {
 
         {appState === "active" && lectureData && (
           <motion.div key="active">
-            <Dashboard videoUrl={videoUrl} lectureBlueprint={lectureData} />
+            <Dashboard 
+                videoUrl={videoUrl} 
+                lectureBlueprint={lectureData.blueprint} 
+                flashcards={lectureData.flashcards}
+            />
           </motion.div>
         )}
       </AnimatePresence>

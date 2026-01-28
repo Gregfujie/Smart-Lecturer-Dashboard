@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { LectureBlueprintSchema } from "@/lib/schemas";
+import { LectureDataSchema } from "@/lib/schemas";
 import { z } from "zod";
 
 const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
@@ -34,21 +34,36 @@ export async function POST(req: NextRequest) {
     };
 
     const prompt = `
-      Analyze the provided video and generate a detailed "Lecture Blueprint".
-      The blueprint should structure the video content into logical sections and subsections.
-      For each subsection, provide a timestamp in "MM:SS" or "HH:MM:SS" format where it starts.
+      Analyze the provided video and generate a "Lecture Blueprint" and a set of "Flashcards".
+      
+      1. Lecture Blueprint:
+         Structure the video content into logical sections and subsections.
+         For each subsection, provide a timestamp in "MM:SS" or "HH:MM:SS" format where it starts.
+      
+      2. Flashcards:
+         Generate 5 to 10 high-quality flashcards based on the key concepts covered in the video.
+         Each flashcard should have a "question" and an "answer".
       
       Return a JSON object strictly matching this structure:
       {
-        "title": "Title of the lecture",
-        "sections": [
-          {
-            "id": "section-1",
-            "title": "Section Title",
-            "subsections": [
-              { "id": "sub-1-1", "title": "Subsection Title", "timestamp": "00:00" }
+        "blueprint": {
+            "title": "Title of the lecture",
+            "sections": [
+              {
+                "id": "section-1",
+                "title": "Section Title",
+                "subsections": [
+                  { "id": "sub-1-1", "title": "Subsection Title", "timestamp": "00:00" }
+                ]
+              }
             ]
-          }
+        },
+        "flashcards": [
+            {
+                "id": "card-1",
+                "question": "Question text",
+                "answer": "Answer text"
+            }
         ]
       }
     `;
@@ -60,7 +75,7 @@ export async function POST(req: NextRequest) {
 
     try {
         const jsonResponse = JSON.parse(responseText);
-        const parsedData = LectureBlueprintSchema.parse(jsonResponse);
+        const parsedData = LectureDataSchema.parse(jsonResponse);
         return NextResponse.json(parsedData);
     } catch (parseError) {
         console.error("Validation Error:", parseError);

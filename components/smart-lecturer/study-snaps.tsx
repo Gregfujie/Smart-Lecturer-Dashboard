@@ -1,32 +1,32 @@
 "use client"
 
 import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { Layers, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react"
+import { Layers, ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { flashcardsData } from "@/lib/mock-data"
+import { Flashcard } from "./flashcard"
+import { Flashcard as FlashcardType } from "@/lib/schemas"
 
 interface StudySnapsProps {
   isVisible: boolean
   onGenerate: () => void
+  flashcards?: FlashcardType[]
 }
 
-export function StudySnaps({ isVisible, onGenerate }: StudySnapsProps) {
+export function StudySnaps({ isVisible, onGenerate, flashcards = [] }: StudySnapsProps) {
   const [currentCard, setCurrentCard] = useState(0)
-  const [isFlipped, setIsFlipped] = useState(false)
 
   const nextCard = () => {
-    setIsFlipped(false)
-    setCurrentCard((prev) => (prev + 1) % flashcardsData.length)
+    if (flashcards.length === 0) return
+    setCurrentCard((prev) => (prev + 1) % flashcards.length)
   }
 
   const prevCard = () => {
-    setIsFlipped(false)
-    setCurrentCard((prev) => (prev - 1 + flashcardsData.length) % flashcardsData.length)
+    if (flashcards.length === 0) return
+    setCurrentCard((prev) => (prev - 1 + flashcards.length) % flashcards.length)
   }
 
-  if (!isVisible) {
+  if (!isVisible && flashcards.length === 0) {
     return (
       <Card className="p-6 border-border bg-card">
         <div className="flex flex-col items-center justify-center gap-4 py-8">
@@ -47,8 +47,30 @@ export function StudySnaps({ isVisible, onGenerate }: StudySnapsProps) {
       </Card>
     )
   }
+  
+  // If visible but no flashcards yet (loading or processed but waiting)
+  // But actually the generation happens via API now.
+  // The 'isVisible' logic in dashboard.tsx was controlled by `showFlashcards`.
+  // If we have data, we should probably just show it. 
+  // But let's keep the existing logic: only show if `isVisible` is true OR just rely on having data?
+  // The original Dashboard passed `isVisible={showFlashcards}` and `onGenerate={() => setShowFlashcards(true)}`.
+  // If the API returns flashcards immediately, maybe we should just show them?
+  // But let's stick to the current UI behavior: user clicks "Generate" (or maybe it's just a placeholder state).
+  // Actually, since we now get flashcards from the API, we can assume if `flashcards` are present, we show them.
+  // But let's respect the `isVisible` prop for now, OR better, check if flashcards exist.
+  
+  if (flashcards.length === 0) {
+      return (
+        <Card className="p-6 border-border bg-card">
+            <div className="flex flex-col items-center justify-center gap-4 py-8">
+            <p className="text-sm text-muted-foreground">No flashcards generated yet.</p>
+             {/* Fallback or empty state */}
+            </div>
+        </Card>
+      )
+  }
 
-  const card = flashcardsData[currentCard]
+  const card = flashcards[currentCard]
 
   return (
     <Card className="p-6 border-border bg-card">
@@ -58,39 +80,22 @@ export function StudySnaps({ isVisible, onGenerate }: StudySnapsProps) {
           <h3 className="font-semibold text-sm">Study Snaps</h3>
         </div>
         <span className="text-xs text-muted-foreground">
-          {currentCard + 1} / {flashcardsData.length}
+          {currentCard + 1} / {flashcards.length}
         </span>
       </div>
 
       <div className="flex flex-col items-center gap-4">
-        <div
-          className="relative w-full h-48 cursor-pointer perspective-1000"
-          onClick={() => setIsFlipped(!isFlipped)}
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${currentCard}-${isFlipped}`}
-              initial={{ rotateY: isFlipped ? -180 : 0, opacity: 0 }}
-              animate={{ rotateY: 0, opacity: 1 }}
-              exit={{ rotateY: isFlipped ? 0 : 180, opacity: 0 }}
-              transition={{ duration: 0.4, ease: "easeInOut" }}
-              className="absolute inset-0 flex items-center justify-center rounded-lg bg-secondary border border-border"
-              style={{ backfaceVisibility: "hidden" }}
-            >
-              <div
-                className="text-center p-6"
-                dangerouslySetInnerHTML={{
-                  __html: isFlipped ? card.backHTML : card.frontHTML,
-                }}
-              />
-            </motion.div>
-          </AnimatePresence>
-          <div className="absolute bottom-2 right-2">
-            <RotateCcw className="h-4 w-4 text-muted-foreground" />
-          </div>
-        </div>
-
-        <p className="text-xs text-muted-foreground">Click to flip</p>
+        {/* Key prop ensures component remounts/resets on card change if needed, but for flip we handle state in Flashcard */}
+        {/* Actually, if we swap cards, we want the new card to be unflipped. 
+            The Flashcard component handles its own flip state. 
+            If we render the same Flashcard component instance, its state persists.
+            We should key it by card ID to reset state.
+        */}
+        <Flashcard 
+            key={card.id} 
+            question={card.question} 
+            answer={card.answer} 
+        />
 
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" onClick={prevCard}>

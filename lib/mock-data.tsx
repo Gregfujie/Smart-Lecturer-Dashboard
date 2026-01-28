@@ -43,28 +43,28 @@ export const lectureBlueprint = {
 export const flashcardsData = [
   {
     id: 1,
-    frontHTML: "<div class='flex items-center justify-center h-full p-6 text-center'><h3 class='text-xl font-semibold'>What is Machine Learning?</h3></div>",
-    backHTML: "<div class='flex items-center justify-center h-full p-6 text-center'><p>A subset of AI that enables systems to learn and improve from experience without being explicitly programmed.</p></div>",
+    question: "What is Machine Learning?",
+    answer: "A subset of AI that enables systems to learn and improve from experience without being explicitly programmed.",
   },
   {
     id: 2,
-    frontHTML: "<div class='flex items-center justify-center h-full p-6 text-center'><h3 class='text-xl font-semibold'>Supervised Learning</h3></div>",
-    backHTML: "<div class='flex items-center justify-center h-full p-6 text-center'><p>Learning from labeled data where the algorithm learns to map inputs to known outputs.</p></div>",
+    question: "Supervised Learning",
+    answer: "Learning from labeled data where the algorithm learns to map inputs to known outputs.",
   },
   {
     id: 3,
-    frontHTML: "<div class='flex items-center justify-center h-full p-6 text-center'><h3 class='text-xl font-semibold'>What is Overfitting?</h3></div>",
-    backHTML: "<div class='flex items-center justify-center h-full p-6 text-center'><p>When a model learns the training data too well, including noise, and performs poorly on new data.</p></div>",
+    question: "What is Overfitting?",
+    answer: "When a model learns the training data too well, including noise, and performs poorly on new data.",
   },
   {
     id: 4,
-    frontHTML: "<div class='flex items-center justify-center h-full p-6 text-center'><h3 class='text-xl font-semibold'>Neural Network</h3></div>",
-    backHTML: "<div class='flex items-center justify-center h-full p-6 text-center'><p>Computing systems inspired by biological neural networks, consisting of interconnected nodes (neurons) organized in layers.</p></div>",
+    question: "Neural Network",
+    answer: "Computing systems inspired by biological neural networks, consisting of interconnected nodes (neurons) organized in layers.",
   },
   {
     id: 5,
-    frontHTML: "<div class='flex items-center justify-center h-full p-6 text-center'><h3 class='text-xl font-semibold'>Feature Engineering</h3></div>",
-    backHTML: "<div class='flex items-center justify-center h-full p-6 text-center'><p>The process of using domain knowledge to select and transform variables to improve model performance.</p></div>",
+    question: "Feature Engineering",
+    answer: "The process of using domain knowledge to select and transform variables to improve model performance.",
   },
 ]
 

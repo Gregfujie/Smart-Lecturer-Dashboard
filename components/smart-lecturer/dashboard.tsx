@@ -12,11 +12,12 @@ import { LectureNavigator } from "./lecture-navigator"
 import { ProfessorChat } from "./professor-chat"
 import { StudySnaps } from "./study-snaps"
 import { KnowledgeMap } from "./knowledge-map"
-import { LectureBlueprint } from "@/lib/schemas"
+import { LectureBlueprint, Flashcard } from "@/lib/schemas"
 
 interface DashboardProps {
   videoUrl: string
   lectureBlueprint: LectureBlueprint
+  flashcards?: Flashcard[]
 }
 
 function parseTimestamp(timestamp: string): number {
@@ -29,7 +30,7 @@ function parseTimestamp(timestamp: string): number {
   return 0
 }
 
-export function Dashboard({ videoUrl, lectureBlueprint }: DashboardProps) {
+export function Dashboard({ videoUrl, lectureBlueprint, flashcards }: DashboardProps) {
   const playerRef = useRef<any>(null)
   const [showFlashcards, setShowFlashcards] = useState(false)
   const [showKnowledgeMap, setShowKnowledgeMap] = useState(false)
@@ -87,6 +88,7 @@ export function Dashboard({ videoUrl, lectureBlueprint }: DashboardProps) {
                 <StudySnaps
                   isVisible={showFlashcards}
                   onGenerate={() => setShowFlashcards(true)}
+                  flashcards={flashcards}
                 />
                 <KnowledgeMap
                   isVisible={showKnowledgeMap}

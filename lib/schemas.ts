@@ -17,4 +17,18 @@ export const LectureBlueprintSchema = z.object({
   ),
 });
 
+export const FlashcardSchema = z.object({
+  id: z.string().or(z.number()),
+  question: z.string(),
+  answer: z.string(),
+});
+
+// Combined schema for the API response
+export const LectureDataSchema = z.object({
+  blueprint: LectureBlueprintSchema,
+  flashcards: z.array(FlashcardSchema),
+});
+
 export type LectureBlueprint = z.infer<typeof LectureBlueprintSchema>;
+export type Flashcard = z.infer<typeof FlashcardSchema>;
+export type LectureData = z.infer<typeof LectureDataSchema>;
