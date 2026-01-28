@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback } from "react"
+import { useCallback, useEffect } from "react"
 import {
   ReactFlow,
   useNodesState,
@@ -17,34 +17,37 @@ import { Network } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { knowledgeMapNodes, knowledgeMapEdges } from "@/lib/mock-data"
+import { LectureBlueprint } from "@/lib/schemas"
+import { transformDataToNodesEdges, nodeStyle, edgeStyle, edgeMarker } from "@/lib/knowledge-map-utils"
 
 interface KnowledgeMapProps {
   isVisible: boolean
   onGenerate: () => void
+  data?: LectureBlueprint
 }
 
 const initialNodes: Node[] = knowledgeMapNodes.map((node) => ({
   ...node,
-  style: {
-    background: "oklch(0.65 0.15 160)",
-    color: "oklch(0.11 0.01 260)",
-    border: "1px solid oklch(0.28 0.01 260)",
-    borderRadius: "8px",
-    padding: "10px 15px",
-    fontSize: "12px",
-    fontWeight: 500,
-  },
+  style: nodeStyle,
 }))
 
 const initialEdges: Edge[] = knowledgeMapEdges.map((edge) => ({
   ...edge,
-  style: { stroke: "oklch(0.65 0.15 160)", strokeWidth: 2 },
-  markerEnd: { type: "arrowclosed" as const, color: "oklch(0.65 0.15 160)" },
+  style: edgeStyle,
+  markerEnd: edgeMarker,
 }))
 
-export function KnowledgeMap({ isVisible, onGenerate }: KnowledgeMapProps) {
-  const [nodes, , onNodesChange] = useNodesState(initialNodes)
+export function KnowledgeMap({ isVisible, onGenerate, data }: KnowledgeMapProps) {
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
+
+  useEffect(() => {
+    if (data) {
+      const { nodes: newNodes, edges: newEdges } = transformDataToNodesEdges(data)
+      setNodes(newNodes)
+      setEdges(newEdges)
+    }
+  }, [data, setNodes, setEdges])
 
   const onConnect = useCallback(
     (params: Connection) => setEdges((eds) => addEdge(params, eds)),

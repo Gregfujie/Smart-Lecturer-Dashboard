@@ -91,6 +91,7 @@ export function Dashboard({ videoUrl, lectureBlueprint }: DashboardProps) {
                 <KnowledgeMap
                   isVisible={showKnowledgeMap}
                   onGenerate={() => setShowKnowledgeMap(true)}
+                  data={lectureBlueprint}
                 />
               </div>
             </Panel>

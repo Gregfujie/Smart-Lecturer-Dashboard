@@ -19,11 +19,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "videoUrl is required" }, { status: 400 });
     }
 
-    // Use gemini-2.0-flash-exp as proxy for 2.5 or fallback to 1.5 if needed. 
-    // User requested "gemini flash 2.5", ensuring we match the request intent or closest available.
-    // As of my knowledge cutoff, 2.0 Flash Exp is the latest 'flash' generally available in preview. 
-    // I will use "gemini-2.0-flash-exp" but key it as requested if valid, or fallback to known working.
-    // Update: User said "gemini-2.5-flash". I will try that model string.
     const model = genAI.getGenerativeModel({ 
         model: "gemini-2.5-flash", 
         generationConfig: {
