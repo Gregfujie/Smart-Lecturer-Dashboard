@@ -5,36 +5,96 @@ export const lectureBlueprint = {
       id: "section-1",
       title: "1. Fundamentals of ML",
       subsections: [
-        { id: "sub-1-1", title: "What is Machine Learning?", timestamp: "00:00" },
-        { id: "sub-1-2", title: "Types of Learning", timestamp: "03:45" },
-        { id: "sub-1-3", title: "Supervised vs Unsupervised", timestamp: "07:20" },
+        { 
+          id: "sub-1-1", 
+          title: "What is Machine Learning?", 
+          timestamp: "00:00",
+          summary: "Machine learning is a subset of artificial intelligence that involves training algorithms to learn from data and make predictions. It focuses on enabling computers to learn without being explicitly programmed for specific tasks. Key components include data, algorithms, and models. The goal is to generalize and perform well on unseen data. This section introduces the core concepts and importance of ML."
+        },
+        { 
+          id: "sub-1-2", 
+          title: "Types of Learning", 
+          timestamp: "03:45",
+          summary: "There are three main types of learning: supervised, unsupervised, and reinforcement learning. Supervised learning involves labeled data, while unsupervised deals with unlabeled data patterns. Reinforcement learning is about agents learning through rewards and penalties. Each type has specific use cases and algorithms. Understanding these distinctions is crucial for selecting the right approach."
+        },
+        { 
+          id: "sub-1-3", 
+          title: "Supervised vs Unsupervised", 
+          timestamp: "07:20",
+          summary: "This subsection delves deeper into the comparison between supervised and unsupervised learning. It contrasts their input data requirements and output goals. Examples like classification for supervised and clustering for unsupervised are discussed. The trade-offs between data labeling costs and model capabilities are highlighted. Real-world scenarios for each are provided." 
+        },
       ],
     },
     {
       id: "section-2",
       title: "2. Key Algorithms",
       subsections: [
-        { id: "sub-2-1", title: "Linear Regression", timestamp: "12:00" },
-        { id: "sub-2-2", title: "Decision Trees", timestamp: "18:30" },
-        { id: "sub-2-3", title: "Neural Networks Intro", timestamp: "24:15" },
+        { 
+          id: "sub-2-1", 
+          title: "Linear Regression", 
+          timestamp: "12:00",
+          summary: "Linear regression is a foundational algorithm used for predicting continuous values. It models the relationship between dependent and independent variables with a straight line. The concept of minimizing the sum of squared errors is explained. It is simple, interpretable, and widely used for forecasting. Limitations regarding non-linear relationships are also noted." 
+        },
+        { 
+          id: "sub-2-2", 
+          title: "Decision Trees", 
+          timestamp: "18:30",
+          summary: "Decision trees are versatile algorithms used for both classification and regression tasks. They split data into subsets based on feature values, creating a tree-like structure. Concepts like root nodes, branches, and leaf nodes are defined. They are easy to visualize and interpret but can be prone to overfitting. Pruning techniques are mentioned to improve generalization." 
+        },
+        { 
+          id: "sub-2-3", 
+          title: "Neural Networks Intro", 
+          timestamp: "24:15",
+          summary: "This section introduces neural networks, inspired by the biological neurons in the human brain. It explains the structure of input, hidden, and output layers. The role of weights, biases, and activation functions is described. Neural networks are powerful for complex tasks like image and speech recognition. The concept of deep learning is briefly touched upon." 
+        },
       ],
     },
     {
       id: "section-3",
       title: "3. Practical Applications",
       subsections: [
-        { id: "sub-3-1", title: "Image Recognition", timestamp: "32:00" },
-        { id: "sub-3-2", title: "Natural Language Processing", timestamp: "38:45" },
-        { id: "sub-3-3", title: "Recommendation Systems", timestamp: "45:20" },
+        { 
+          id: "sub-3-1", 
+          title: "Image Recognition", 
+          timestamp: "32:00",
+          summary: "Image recognition is a prominent application of machine learning, particularly using Convolutional Neural Networks (CNNs). It involves identifying objects, people, or text within images. Applications range from facial recognition to medical imaging analysis. The process of feature extraction and classification in images is outlined. Challenges like varying lighting and occlusion are discussed." 
+        },
+        { 
+          id: "sub-3-2", 
+          title: "Natural Language Processing", 
+          timestamp: "38:45",
+          summary: "Natural Language Processing (NLP) enables computers to understand, interpret, and generate human language. Techniques include tokenization, sentiment analysis, and machine translation. Recent advancements with transformers and large language models are highlighted. NLP is used in chatbots, virtual assistants, and text summarization. The complexity of ambiguity/context in language is a key challenge." 
+        },
+        { 
+          id: "sub-3-3", 
+          title: "Recommendation Systems", 
+          timestamp: "45:20",
+          summary: "Recommendation systems predict user preferences to suggest relevant items like movies or products. They utilize techniques like collaborative filtering and content-based filtering. The importance of personalization in user experience is emphasized. Major platforms like Netflix and Amazon rely heavily on these systems. The 'cold start' problem for new users or items is mentioned." 
+        },
       ],
     },
     {
       id: "section-4",
       title: "4. Best Practices",
       subsections: [
-        { id: "sub-4-1", title: "Data Preprocessing", timestamp: "52:00" },
-        { id: "sub-4-2", title: "Model Evaluation", timestamp: "58:30" },
-        { id: "sub-4-3", title: "Avoiding Overfitting", timestamp: "64:15" },
+        { 
+          id: "sub-4-1", 
+          title: "Data Preprocessing", 
+          timestamp: "52:00",
+          summary: "Data preprocessing is a critical step to clean and format raw data for modeling. Steps include handling missing values, scaling features, and encoding categorical variables. Good data quality directly correlates with better model performance. Techniques like normalization and standardization are explained. The phrase 'garbage in, garbage out' encapsulates the importance of this phase." 
+        },
+        { 
+          id: "sub-4-2", 
+          title: "Model Evaluation", 
+          timestamp: "58:30",
+          summary: "Model evaluation involves assessing how well a model performs on unseen data. diverse metrics are used depending on the task, such as accuracy, precision, recall, and F1-score. The concept of splitting data into training, validation, and test sets is vital. Cross-validation is introduced as a robust method for estimation. Understanding these metrics helps in selecting the best model." 
+        },
+        { 
+          id: "sub-4-3", 
+          title: "Avoiding Overfitting", 
+          timestamp: "64:15",
+          summary: "Overfitting occurs when a model learns noise instead of the underlying pattern, performing poorly on new data. Techniques to prevent this include regularization (L1, L2), dropout, and early stopping. Use of more training data and simpler models can also help. The bias-variance trade-off is discussed in this context. Balancing model complexity is key to generalizability." 
+        },
       ],
     },
   ],

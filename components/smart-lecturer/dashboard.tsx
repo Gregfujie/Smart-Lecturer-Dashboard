@@ -121,7 +121,7 @@ export function Dashboard({ videoUrl, lectureBlueprint, flashcards }: DashboardP
 
             <Panel defaultSize={60} minSize={20}>
               <div className="h-full overflow-hidden">
-                <ProfessorChat onSeek={handleSeek} />
+                <ProfessorChat onSeek={handleSeek} blueprint={lectureBlueprint} />
               </div>
             </Panel>
           </PanelGroup>

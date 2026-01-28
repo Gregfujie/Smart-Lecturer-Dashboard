@@ -5,7 +5,8 @@ import { Bot, Clock, Send, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { mockChatResponses } from "@/lib/mock-data"
+import { LectureBlueprint } from "@/lib/schemas"
+import { toast } from "sonner"
 
 interface Message {
   id: string
@@ -17,9 +18,10 @@ interface Message {
 
 interface ProfessorChatProps {
   onSeek: (timestamp: string) => void
+  blueprint?: LectureBlueprint
 }
 
-export function ProfessorChat({ onSeek }: ProfessorChatProps) {
+export function ProfessorChat({ onSeek, blueprint }: ProfessorChatProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "welcome",
@@ -29,9 +31,10 @@ export function ProfessorChat({ onSeek }: ProfessorChatProps) {
     },
   ])
   const [input, setInput] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
 
-  const handleSend = () => {
-    if (!input.trim()) return
+  const handleSend = async () => {
+    if (!input.trim() || isLoading) return
 
     const userMessage: Message = {
       id: `user-${Date.now()}`,
@@ -41,20 +44,50 @@ export function ProfessorChat({ onSeek }: ProfessorChatProps) {
 
     setMessages((prev) => [...prev, userMessage])
     setInput("")
+    setIsLoading(true)
 
-    // Simulate AI response with citation
-    setTimeout(() => {
-      const randomResponse =
-        mockChatResponses[Math.floor(Math.random() * mockChatResponses.length)]
-      const assistantMessage: Message = {
-        id: `assistant-${Date.now()}`,
-        role: "assistant",
-        content: randomResponse.text,
-        timestamp: randomResponse.timestamp,
-        timestampText: randomResponse.timestampText,
-      }
-      setMessages((prev) => [...prev, assistantMessage])
-    }, 1000)
+    try {
+        // Collect flattened context with summaries
+        const context = blueprint?.sections.flatMap(section => 
+            section.subsections.map(sub => ({
+                title: sub.title,
+                timestamp: sub.timestamp,
+                summary: (sub as any).summary || "" // Cast to any to avoid type error if old data persists, though schema matches
+            }))
+        ) || []
+
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                messages: messages.concat(userMessage).map(m => ({ role: m.role, content: m.content })),
+                context: context
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to get response")
+        }
+
+        const data = await response.json()
+
+        const assistantMessage: Message = {
+            id: `assistant-${Date.now()}`,
+            role: "assistant", // data.role
+            content: data.content,
+            timestamp: data.timestamp ? data.timestamp : undefined,
+            timestampText: data.timestamp
+        }
+
+        setMessages((prev) => [...prev, assistantMessage])
+
+    } catch (error) {
+        console.error("Chat Error:", error)
+        toast.error("Failed to get answer from Professor.")
+        // Optionally add an error message to the chat
+    } finally {
+        setIsLoading(false)
+    }
   }
 
   return (

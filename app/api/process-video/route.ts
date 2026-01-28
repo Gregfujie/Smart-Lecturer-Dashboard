@@ -38,7 +38,9 @@ export async function POST(req: NextRequest) {
       
       1. Lecture Blueprint:
          Structure the video content into logical sections and subsections.
-         For each subsection, provide a timestamp in "MM:SS" or "HH:MM:SS" format where it starts.
+         For each subsection:
+            - Provide a timestamp in "MM:SS" or "HH:MM:SS" format where it starts.
+            - Generate a concise summary (up to 5 sentences) of the key points covered in that subsection.
       
       2. Flashcards:
          Generate 5 to 10 high-quality flashcards based on the key concepts covered in the video.
@@ -53,7 +55,12 @@ export async function POST(req: NextRequest) {
                 "id": "section-1",
                 "title": "Section Title",
                 "subsections": [
-                  { "id": "sub-1-1", "title": "Subsection Title", "timestamp": "00:00" }
+                  { 
+                      "id": "sub-1-1", 
+                      "title": "Subsection Title", 
+                      "timestamp": "00:00",
+                      "summary": "This is a summary of the subsection."
+                  }
                 ]
               }
             ]
