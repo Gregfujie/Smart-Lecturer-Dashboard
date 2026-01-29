@@ -13,7 +13,7 @@ import {
   type Node,
 } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
-import { Network } from "lucide-react"
+import { Download, Network } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { knowledgeMapNodes, knowledgeMapEdges } from "@/lib/mock-data"
@@ -29,6 +29,7 @@ interface KnowledgeMapProps {
 const initialNodes: Node[] = knowledgeMapNodes.map((node) => ({
   ...node,
   style: nodeStyle,
+  width: undefined, maxWidth: 300,
 }))
 
 const initialEdges: Edge[] = knowledgeMapEdges.map((edge) => ({
@@ -54,6 +55,29 @@ export function KnowledgeMap({ isVisible, onGenerate, data }: KnowledgeMapProps)
     [setEdges]
   )
 
+  const handleExport = () => {
+    if (!data) return
+
+    let markdown = `# ${data.title}\n\n`
+    data.sections.forEach(section => {
+      markdown += `## ${section.title}\n`
+      section.subsections.forEach(sub => {
+        markdown += `### ${sub.title} (${sub.timestamp})\n`
+        markdown += `${sub.summary}\n\n`
+      })
+    })
+
+    const blob = new Blob([markdown], { type: "text/markdown" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "knowledge-map.md"
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
   if (!isVisible) {
     return (
       <Card className="p-6 border-border bg-card">
@@ -78,9 +102,15 @@ export function KnowledgeMap({ isVisible, onGenerate, data }: KnowledgeMapProps)
 
   return (
     <Card className="p-4 border-border bg-card">
-      <div className="flex items-center gap-2 mb-4">
-        <Network className="h-4 w-4 text-primary" />
-        <h3 className="font-semibold text-sm">Knowledge Map</h3>
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <Network className="h-4 w-4 text-primary" />
+          <h3 className="font-semibold text-sm">Knowledge Map</h3>
+        </div>
+        <Button variant="ghost" size="sm" onClick={handleExport} className="h-8 gap-2 text-muted-foreground hover:text-foreground">
+            <Download className="h-4 w-4" />
+            <span className="text-xs">Export</span>
+        </Button>
       </div>
       <div className="h-80 rounded-lg overflow-hidden border border-border bg-background">
         <ReactFlow

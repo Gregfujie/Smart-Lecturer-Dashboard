@@ -26,7 +26,7 @@ export function StudySnaps({ isVisible, onGenerate, flashcards = [] }: StudySnap
     setCurrentCard((prev) => (prev - 1 + flashcards.length) % flashcards.length)
   }
 
-  if (!isVisible && flashcards.length === 0) {
+  if (!isVisible) {
     return (
       <Card className="p-6 border-border bg-card">
         <div className="flex flex-col items-center justify-center gap-4 py-8">
@@ -47,17 +47,8 @@ export function StudySnaps({ isVisible, onGenerate, flashcards = [] }: StudySnap
       </Card>
     )
   }
-  
-  // If visible but no flashcards yet (loading or processed but waiting)
-  // But actually the generation happens via API now.
-  // The 'isVisible' logic in dashboard.tsx was controlled by `showFlashcards`.
-  // If we have data, we should probably just show it. 
-  // But let's keep the existing logic: only show if `isVisible` is true OR just rely on having data?
-  // The original Dashboard passed `isVisible={showFlashcards}` and `onGenerate={() => setShowFlashcards(true)}`.
-  // If the API returns flashcards immediately, maybe we should just show them?
-  // But let's stick to the current UI behavior: user clicks "Generate" (or maybe it's just a placeholder state).
-  // Actually, since we now get flashcards from the API, we can assume if `flashcards` are present, we show them.
-  // But let's respect the `isVisible` prop for now, OR better, check if flashcards exist.
+
+  // If visible but no flashcards yet (and not hidden by isVisible check above)
   
   if (flashcards.length === 0) {
       return (

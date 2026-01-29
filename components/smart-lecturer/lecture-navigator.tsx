@@ -36,7 +36,7 @@ export function LectureNavigator({ onSeek, blueprint }: LectureNavigatorProps) {
                   {section.title}
                 </AccordionTrigger>
                 <AccordionContent className="px-2">
-                  <ScrollArea className="h-[200px] w-full rounded-md border p-2">
+                  <ScrollArea className="max-h-[200px] min-h-0 w-full rounded-md border p-2">
                     <div className="flex flex-col gap-1">
                       {section.subsections.map((sub) => (
                         <div

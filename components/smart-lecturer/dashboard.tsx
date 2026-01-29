@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useRef, useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import {
   Panel,
@@ -13,6 +13,7 @@ import { ProfessorChat } from "./professor-chat"
 import { StudySnaps } from "./study-snaps"
 import { KnowledgeMap } from "./knowledge-map"
 import { LectureBlueprint, Flashcard } from "@/lib/schemas"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 interface DashboardProps {
   videoUrl: string
@@ -32,12 +33,19 @@ function parseTimestamp(timestamp: string): number {
 
 export function Dashboard({ videoUrl, lectureBlueprint, flashcards }: DashboardProps) {
   const playerRef = useRef<any>(null)
+  const isMobile = useIsMobile()
   const [showFlashcards, setShowFlashcards] = useState(false)
   const [showKnowledgeMap, setShowKnowledgeMap] = useState(false)
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
+  if (!isMounted) return null
 
   const handleSeek = (timestamp: string) => {
     const seconds = parseTimestamp(timestamp)
-    console.log("Seeking to:", seconds, "Player ref:", playerRef.current)
     if (playerRef.current) {
       if (playerRef.current.seekTo) {
         playerRef.current.seekTo(seconds, "seconds")
@@ -45,9 +53,56 @@ export function Dashboard({ videoUrl, lectureBlueprint, flashcards }: DashboardP
       else {
         playerRef.current.currentTime = seconds;
       }
-    } else {
-        console.warn("Player ref is missing seekTo method", playerRef.current)
     }
+  }
+
+  if (isMobile) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0, delay: 0 }}
+        className="min-h-[calc(100vh-4rem)] w-full overflow-y-auto bg-background p-4 pb-20"
+      >
+        <div className="flex flex-col gap-6">
+          {/* Video Player */}
+          <div className="w-full aspect-video rounded-lg border border-border bg-card overflow-hidden shadow-sm">
+            <ReactPlayer
+              ref={playerRef}
+              src={videoUrl}
+              width="100%"
+              height="100%"
+              controls
+            />
+          </div>
+
+          {/* Study Tools */}
+          <div className="flex flex-col gap-6">
+            <StudySnaps
+              isVisible={showFlashcards}
+              onGenerate={() => setShowFlashcards(true)}
+              flashcards={flashcards}
+            />
+            <KnowledgeMap
+              isVisible={showKnowledgeMap}
+              onGenerate={() => setShowKnowledgeMap(true)}
+              data={lectureBlueprint}
+            />
+          </div>
+
+          {/* Navigator (Natural Height) */}
+          <div className="rounded-lg border border-border bg-card overflow-hidden shadow-sm">
+             {/* Add a min-height or max-height if preferred, but existing internal ScrollArea handles max-height */}
+             <LectureNavigator onSeek={handleSeek} blueprint={lectureBlueprint} />
+          </div>
+
+          {/* Chat (Fixed Height for usability) */}
+          <div className="h-[600px] rounded-lg border border-border bg-card overflow-hidden shadow-sm">
+            <ProfessorChat onSeek={handleSeek} blueprint={lectureBlueprint} />
+          </div>
+        </div>
+      </motion.div>
+    )
   }
 
   return (
@@ -83,7 +138,7 @@ export function Dashboard({ videoUrl, lectureBlueprint, flashcards }: DashboardP
             </PanelResizeHandle>
 
             {/* Study Tools Grid */}
-            <Panel defaultSize={40} minSize={40}>
+            <Panel defaultSize={40} minSize={30}>
               <div className="h-full grid grid-cols-1 lg:grid-cols-2 gap-6 p-6 pt-3 overflow-auto">
                 <StudySnaps
                   isVisible={showFlashcards}
